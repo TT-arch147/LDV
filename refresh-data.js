@@ -351,7 +351,7 @@ function parseProtocol(html, url, ourClubId) {
 // Cells hold a player's name or jersey number. The tab is found by its name (anything with "sastāv"/"lineup").
 const LINEUP_TAB_HINT = /sast[aā]v|lineup|mai[nņ]/i;
 const LINEUP_CSV_URL = '';   // paste the tab's published CSV link here if the lookup by name can't find it
-async function fetchClubLineups(previous) {
+async function fetchClubLineups(previous, gameDates = {}) {
   try {
     const base = CSV_URLS.data.split('/pub?')[0];
     let csvUrl = LINEUP_CSV_URL, tabName = 'link';
@@ -375,10 +375,18 @@ async function fetchClubLineups(previous) {
       // dates like "2026 09 09", "2026-09-09", "09.09.2026" or "9/9/2026"
       const dv = get(/^datums$|^date$/i), ymd = dv.match(/^(\d{4})[\s./-]+(\d{1,2})[\s./-]+(\d{1,2})$/), dmy = dv.match(/^(\d{1,2})[\s./-]+(\d{1,2})[\s./-]+(\d{4})$/);
       if (!ymd && !dmy) continue;
-      const date = ymd ? `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}` : `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
       const team = get(/^komanda$|^team$/i).toUpperCase();
       const div = /E9|III/.test(team) ? 'E9' : /E7|II/.test(team) ? 'E7' : null;
       if (!div) continue;
+      // the sheet mixes "2026 19 09" (year day month) and "2026 11 21" (year month day), so both readings are tried:
+      // the one that is a real game date of that team wins, then the one that is a real date at all
+      const [y, a, b] = ymd ? [ymd[1], +ymd[2], +ymd[3]] : [dmy[3], +dmy[2], +dmy[1]];
+      const iso = (m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const cands = [iso(a, b), iso(b, a)].filter(d => +d.slice(5, 7) >= 1 && +d.slice(5, 7) <= 12 && +d.slice(8) >= 1 && +d.slice(8) <= 31);
+      const played = gameDates[div] || new Set();
+      const date = cands.find(d => played.has(d)) || cands[0];
+      if (!date) { console.log(`lineups II/III: date "${dv}" not read`); continue; }
+      if (!played.has(date)) console.log(`lineups II/III: ${div} ${dv} matches no game date`);
       const lineup = {};
       keys.forEach(k => { const s = slotKey(k), v = String(row[k] || '').trim(); if (s && v) lineup[s] = v; });
       if (Object.keys(lineup).length) out[div][date] = lineup;
@@ -832,7 +840,7 @@ async function fetchPracticeExtras(previous) {
     console.log(`logo files: ${Object.keys(logoFiles).length}`);
   } catch (err) { console.error('logo files:', err.message); }
   let clubLineups = STATIC.clubLineups;
-  try { clubLineups = await fetchClubLineups(STATIC.clubLineups); } catch (err) { console.error('lineups II/III:', err.message); }
+  try { clubLineups = await fetchClubLineups(STATIC.clubLineups, Object.fromEntries(['E7', 'E9'].map(d => [d, new Set((clubGames[d] || []).map(g => g.date))]))); } catch (err) { console.error('lineups II/III:', err.message); }
   const fullE5 = fromClub(club);
   if (fullE5) { upcomingGames = fullE5; console.log(`upcoming E5: ${fullE5.length} games from the team calendar`); }
 
