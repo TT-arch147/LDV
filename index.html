@@ -350,7 +350,7 @@ footer{text-align:center;color:var(--text-faint);font-size:12px;padding:20px;}
 .sponsors{max-width:var(--page-max);margin:0 auto;padding:20px var(--gutter) 40px;}
 .sponsors-title{display:flex;align-items:center;gap:14px;font-family:'Oswald',sans-serif;font-weight:600;font-size:14px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:18px;}
 .sponsors-title::before,.sponsors-title::after{content:'';flex:1;height:1px;background:var(--line);}
-.sponsor-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;}
+.sponsor-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;}
 .sponsor{position:relative;display:flex;align-items:center;justify-content:center;height:112px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:transform .15s ease,border-color .15s ease,background .15s ease;}
 .sponsor::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:2px;background:var(--ice);opacity:0;transition:opacity .15s ease;}
 .sponsor:hover{transform:translateY(-2px);border-color:var(--steel);background:var(--panel2);text-decoration:none;}
@@ -373,7 +373,7 @@ footer{text-align:center;color:var(--text-faint);font-size:12px;padding:20px;}
   .match-vs{padding-left:66px;font-size:14px;}
   .sponsor-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
   .sponsor{height:88px;padding:14px;}
-  .sponsor:last-child{grid-column:1 / -1;}
+  .sponsor:last-child:nth-child(odd){grid-column:1 / -1;}   /* an odd last logo gets the full row; 6 logos fill 3 rows of 2 */
 }
 /* ---- shared switch chips (home boxes, overview panels) ---- */
 .grp-chips{display:flex;gap:4px;flex-wrap:wrap;}
@@ -1341,6 +1341,7 @@ footer{text-align:center;color:var(--text-faint);font-size:12px;padding:20px;}
 #sticksView .lb .cap{position:fixed;left:0;right:0;bottom:12px;text-align:center;color:var(--dim);font-size:13px;}
 #sticksView .design b{margin-top:10px;font-size:15px;}
 #sticksView .prow{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;}
+#sticksView textarea{width:100%;min-height:80px;resize:vertical;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:500 15px Inter,sans-serif;}
 #sticksView select,#sticksView input[type=text]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:500 15px Inter,sans-serif;}
 #sticksView .lbl{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;margin:0 0 6px;}
 #sticksView .len{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
@@ -1707,7 +1708,8 @@ footer{text-align:center;color:var(--text-faint);font-size:12px;padding:20px;}
 <div id="lv3View" class="club-view hidden" data-div="E9"></div>
 
 <div id="sticksView" class="wrap hidden" style="padding-top:20px;"><div class="layout"><main>
- <section class="step"><h2><span class="n">1</span>Dizains</h2><p class="hint">Komandas nūjas dizains.</p><div class="opts designs" id="so-designs"></div></section>
+ <section class="step"><h2><span class="n">1</span>Dizains</h2><p class="hint">Komandas nūjas dizains. Katrai nūjai vari izvēlēties savu.</p><div class="opts designs" id="so-designs"></div>
+  <label class="chk" style="margin-top:14px"><input type="checkbox" id="so-logo" checked> <b style="color:var(--text);margin:0 3px">LDV logo</b> uz nūjas</label></section>
  <section class="step"><h2><span class="n">2</span>Spēlētājs</h2><p class="hint">Izvēlies sevi sarakstā. Tālāk saliec savu nūju un pievieno to pasūtījumam. Vari pievienot vairākas nūjas ar dažādiem parametriem.</p>
   <div class="prow" style="grid-template-columns:1fr"><select id="so-player"><option value="">Izvēlies spēlētāju</option></select></div></section>
  <section class="step"><h2><span class="n">3</span>Vārds un numurs uz nūjas</h2><p class="hint">Uzdruka uz nūjas kāta.</p>
@@ -1716,12 +1718,15 @@ footer{text-align:center;color:var(--text-faint);font-size:12px;padding:20px;}
   <div class="len"><button type="button" id="so-lm">−</button><div class="v"><span id="so-lv">170</span> <small>cm</small></div><button type="button" id="so-lp">+</button><input type="range" id="so-lr" min="160" max="185" value="170"></div>
   <div class="measure"><span>Griezuma pielaide <b>±1 cm</b></span><span>Nūju saīsinot, <b>flex kļūst stingrāks</b></span></div></section>
  <section class="step"><h2><span class="n">5</span>Flex</h2><div class="flexscale"><span>mīkstāks</span><span>stingrāks</span></div><div class="opts flexes" id="so-flex"></div></section>
- <section class="step"><h2><span class="n">6</span>Ieliekums</h2><p class="hint">M nozīmē Max Height: tas pats ieliekums un gals, tikai augstāka lāpstiņa ar plakanāku apakšmalu.</p><div class="opts curves" id="so-curve"></div></section>
+ <section class="step"><h2><span class="n">6</span>Ieliekums</h2><p class="hint">M nozīmē Max Height: tas pats ieliekums un gals, tikai augstāka lāpstiņa ar plakanāku apakšmalu. Ja vajag citu, izvēlies "Cits" un ieraksti to.</p><div class="opts curves" id="so-curve"></div>
+  <input type="text" id="so-curveOther" maxlength="12" placeholder="Kurš ieliekums? Piem. P14" style="margin-top:10px" hidden></section>
  <section class="step"><h2><span class="n">7</span>Puse</h2><p class="hint">Nosaka roka, kas nūju satver <b>zemāk</b>, tāpat kā tu turi savu esošo nūju.</p><div class="opts g2" id="so-side"></div></section>
  <section class="step"><h2><span class="n">8</span>Kāts</h2><p class="hint">Kāta forma rokā.</p><div class="opts g2" id="so-shaft"></div></section>
  <section class="step"><h2><span class="n">9</span>Kickpoint</h2><p class="hint">Vieta, kur nūja visvairāk saliecas metienā.</p><div class="opts g3" id="so-kick"></div></section>
  <section class="step"><h2><span class="n">10</span>Kāta virsma (Barrel)</h2><p class="hint">Kāta augšdaļas virsma. Tekstūra neietekmē nūjas svaru vai flex.</p><div class="opts g3" id="so-grip"></div></section>
- <section class="step"><h2><span class="n">11</span>RocketGrip gripi</h2><div class="free"><b>2</b>gripi bez maksas pie katras nūjas</div>
+ <section class="step"><h2><span class="n">11</span>Piezīmes Barrel</h2><p class="hint">Neobligāti. Ieraksti, ja ir kāda vēlme par šo nūju.</p>
+  <textarea id="so-note" maxlength="200" placeholder="Piezīmes"></textarea></section>
+ <section class="step"><h2><span class="n">12</span>RocketGrip gripi</h2><div class="free"><b>2</b>gripi bez maksas pie katras nūjas</div>
   <div class="lbl">Materiāls</div><div class="opts g3" id="so-rgMat" style="margin-bottom:14px"></div>
   <div class="lbl">Dizains</div><div class="opts g3" id="so-rgType" style="margin-bottom:14px"></div>
   <div class="lbl">Krāsa</div><div class="rg-colors" id="so-rgColor"></div>
@@ -1731,7 +1736,7 @@ footer{text-align:center;color:var(--text-faint);font-size:12px;padding:20px;}
   <div class="rg-prev" id="so-rgPrev"></div>
   <div class="rg-add"><select id="so-gqty"><option value="1">1 grips</option><option value="2" selected>2 gripi</option><option value="3">3 gripi</option><option value="4">4 gripi</option><option value="5">5 gripi</option><option value="6">6 gripi</option><option value="7">7 gripi</option><option value="8">8 gripi</option><option value="9">9 gripi</option><option value="10">10 gripi</option></select><button class="btn" id="so-gadd" type="button">+ Pievienot gripus</button></div>
   <p class="hint" style="margin:10px 0 0">Vari pievienot vairākus dažādus gripus. Pie katras nūjas 2 gripi ir bez maksas.</p></section>
- <section class="step"><h2><span class="n">12</span>Hokeja zeķes</h2><p class="hint">Ar tavu numuru un komandas logo.</p>
+ <section class="step"><h2><span class="n">13</span>Hokeja zeķes</h2><p class="hint">Ar tavu numuru un komandas logo.</p>
   <div class="sockrow"><img src="barrel/socks.webp" alt="Hokeja zeķes"><div><div class="opts sizes" id="so-socks"></div><div class="lbl" style="margin-top:14px">Pāru skaits</div><div class="len sockq"><button type="button" id="so-sm">−</button><div class="v"><span id="so-sv">0</span> <small>pāri</small></div><button type="button" id="so-sp">+</button></div></div></div></section>
 </main>
 <aside><div class="sum">
@@ -1885,6 +1890,7 @@ novirze uz leju = √( vidējais no min(0, spēles SV% - vidējais)² visās sp�
     <a class="sponsor" href="https://gpbaltics.lv/e-veikals/" target="_blank" rel="noopener" title="German Products Baltics"><img src="sponsors/german-products-baltics.png" alt="German Products Baltics" style="max-height:46px"></a>
     <a class="sponsor" href="https://anabolicshop.eu/" target="_blank" rel="noopener" title="AnabolicShop"><img src="sponsors/anabolicshop.png" alt="AnabolicShop" style="max-height:54px"></a>
     <a class="sponsor" href="https://compensa.lv/" target="_blank" rel="noopener" title="Compensa"><img src="sponsors/compensa.png" alt="Compensa" style="max-height:46px"></a>
+    <a class="sponsor" href="https://hokejam.lv/" target="_blank" rel="noopener" title="Hokejam.lv"><img src="sponsors/hokejam.png" alt="Hokejam.lv" style="max-height:52px"></a>
   </div>
 </section>
 
